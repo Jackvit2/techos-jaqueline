@@ -1,6 +1,6 @@
-const OrdemServico = require('./ordemServico');
+const ordemservico = require('./ordemservicos');
 
-class GerenciadorOS {
+class gerenciadoros {
   constructor() {
     if (GerenciadorOS.instancia) {
       return GerenciadorOS.instancia;
@@ -18,11 +18,30 @@ class GerenciadorOS {
       equipamentoId,
       tecnicoId,
       descricaoProblema,
+      diagnostico: '',
       status: 'aberta'
     });
 
     this.ordens.push(novaOS);
     return novaOS;
+  }
+
+  buscarPorId(id) {
+    return this.ordens.find((os) => os.id === Number(id)) || null;
+  }
+
+  atualizarStatus(id, novoStatus, diagnostico = null) {
+    const os = this.buscarPorId(id);
+    if (!os) {
+      return null;
+    }
+
+    os.status = novoStatus;
+    if (diagnostico !== null) {
+      os.diagnostico = diagnostico;
+    }
+
+    return os;
   }
 
   listarOrdens() {
