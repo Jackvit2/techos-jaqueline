@@ -1,0 +1,14 @@
+{
+  "name": "techos-api",
+  "version": "2.0.0",
+  "description": "Sistema de Gestão de Ordens de Serviço - TechOS",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "dotenv": "^16.4.7"
+  }
+}
