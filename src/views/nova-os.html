@@ -40,5 +40,23 @@
       </form>
     </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { aplicarMascaraTelefone, mostrarAlerta } from './js/mascaras.js';
+
+    aplicarMascaraTelefone('telefone');
+
+    const formNovaOs = document.getElementById('form-nova-os');
+    formNovaOs.addEventListener('submit', (e) => {
+      e.preventDefault();
+      mostrarAlerta(
+        'Ordem de Serviço registrada!',
+        'Os dados do formulário foram validados com sucesso.',
+        'success'
+      );
+      formNovaOs.reset();
+    });
+  </script>
 </body>
 </html>
