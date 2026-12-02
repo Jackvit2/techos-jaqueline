@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const osRoutes = require('./src/routes/osRoutes');
+const osRoutes = require('./routers/osRoutes');
 
 const app = express();
 const PORT = process.env.APP_PORT || 3000;
