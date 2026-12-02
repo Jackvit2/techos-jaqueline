@@ -48,14 +48,40 @@
     aplicarMascaraTelefone('telefone');
 
     const formNovaOs = document.getElementById('form-nova-os');
-    formNovaOs.addEventListener('submit', (e) => {
+
+    formNovaOs.addEventListener('submit', async (e) => {
       e.preventDefault();
-      mostrarAlerta(
-        'Ordem de Serviço registrada!',
-        'Os dados do formulário foram validados com sucesso.',
-        'success'
-      );
-      formNovaOs.reset();
+
+      const payload = {
+        clienteId: 1,
+        equipamentoId: 1,
+        descricaoDefeito: `${document.getElementById('cliente').value} (${document.getElementById('telefone').value}) - ${document.getElementById('equipamento').value}: ${document.getElementById('defeito').value}`
+      };
+
+      try {
+        const resposta = await fetch('/api/os', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(resultado.mensagem || 'Erro ao registrar a Ordem de Serviço.');
+        }
+
+        await mostrarAlerta(
+          'Ordem de Serviço criada!',
+          `Protocolo #${resultado.dados.id} salvo na API.`,
+          'success'
+        );
+
+        formNovaOs.reset();
+        window.location.href = 'dashboard.html';
+      } catch (erro) {
+        mostrarAlerta('Falha no envio', erro.message, 'error');
+      }
     });
   </script>
 </body>

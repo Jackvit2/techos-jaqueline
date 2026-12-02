@@ -56,31 +56,80 @@
   <script type="module">
     import { renderOsRow, renderResumoCards } from './js/components/osCard.js';
 
-    const ordensMock = [
-      { id: '001', cliente: 'Ana Souza', equipamento: 'Notebook Dell', status: 'ABERTA' },
-      { id: '002', cliente: 'Carlos Lima', equipamento: 'Impressora HP', status: 'EM_ANDAMENTO' },
-      { id: '003', cliente: 'Marina Rocha', equipamento: 'Desktop Lenovo', status: 'CONCLUIDA' }
-    ];
-
-    const totais = renderResumoCards(ordensMock);
-    document.getElementById('total-abertas').textContent = totais.abertas;
-    document.getElementById('total-andamento').textContent = totais.andamento;
-    document.getElementById('total-concluidas').textContent = totais.concluidas;
-
     const tbody = document.getElementById('tabela-os');
-    tbody.innerHTML = ordensMock.map(renderOsRow).join('');
 
-    tbody.addEventListener('click', (e) => {
-      if (e.target.classList.contains('btn-concluir')) {
-        const idOs = e.target.dataset.id;
+    async function carregarOrdens() {
+      try {
+        const resposta = await fetch('/api/os');
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(resultado.mensagem || 'Não foi possível carregar as ordens.');
+        }
+
+        const ordensFormatadas = (resultado.dados || []).map((item) => ({
+          id: item.id,
+          cliente: `Cliente #${item.clienteId}`,
+          equipamento: item.descricaoDefeito || `Equipamento #${item.equipamentoId}`,
+          status: item.status || 'ABERTA'
+        }));
+
+        const totais = renderResumoCards(ordensFormatadas);
+        document.getElementById('total-abertas').textContent = totais.abertas;
+        document.getElementById('total-andamento').textContent = totais.andamento;
+        document.getElementById('total-concluidas').textContent = totais.concluidas;
+
+        tbody.innerHTML = ordensFormatadas.length
+          ? ordensFormatadas.map(renderOsRow).join('')
+          : '<tr><td colspan="5">Nenhuma Ordem de Serviço encontrada.</td></tr>';
+      } catch (erro) {
+        tbody.innerHTML = `<tr><td colspan="5">Erro ao carregar dados: ${erro.message}</td></tr>`;
         Swal.fire({
-          title: 'OS atualizada!',
-          text: `A Ordem de Serviço #${idOs} foi marcada como concluída.`,
+          title: 'Erro de conexão',
+          text: erro.message,
+          icon: 'error',
+          confirmButtonColor: '#1e3a8a'
+        });
+      }
+    }
+
+    tbody.addEventListener('click', async (e) => {
+      if (!e.target.classList.contains('btn-concluir')) return;
+
+      const idOs = e.target.dataset.id;
+
+      try {
+        const resposta = await fetch(`/api/os/${idOs}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'CONCLUIDA' })
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(resultado.mensagem || 'Erro ao atualizar OS.');
+        }
+
+        await Swal.fire({
+          title: 'OS concluída!',
+          text: `A Ordem de Serviço #${idOs} foi atualizada com sucesso.`,
           icon: 'success',
+          confirmButtonColor: '#1e3a8a'
+        });
+
+        carregarOrdens();
+      } catch (erro) {
+        Swal.fire({
+          title: 'Erro ao atualizar',
+          text: erro.message,
+          icon: 'error',
           confirmButtonColor: '#1e3a8a'
         });
       }
     });
+
+    carregarOrdens();
   </script>
 </body>
 </html>
