@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TechOS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>TechOS</h1>
+    <nav aria-label="Navegação principal">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="nova-os.html">Nova OS</a>
+      <a href="login.html">Sair</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="dashboard-grid" aria-label="Indicadores de Ordens de Serviço">
+      <article class="card">
+        <h2>OS Abertas</h2>
+        <p class="stat-number" id="total-abertas">0</p>
+      </article>
+      <article class="card">
+        <h2>Em Andamento</h2>
+        <p class="stat-number" id="total-andamento">0</p>
+      </article>
+      <article class="card">
+        <h2>Concluídas</h2>
+        <p class="stat-number" id="total-concluidas">0</p>
+      </article>
+    </section>
+
+    <section class="table-wrapper">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2>Ordens de Serviço Recentes</h2>
+        <a href="nova-os.html" class="btn">+ Nova OS</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Protocolo</th>
+            <th>Cliente</th>
+            <th>Equipamento</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-os">
+          <tr>
+            <td>#001</td>
+            <td>Exemplo Cliente</td>
+            <td>Notebook Dell</td>
+            <td><span class="badge badge-aberta">Aberta</span></td>
+            <td><button type="button">Concluir</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
