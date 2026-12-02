@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "TechOS API RESTful",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Listar OS (GET)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/os"
+      }
+    },
+    {
+      "name": "Criar OS (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteId\": 1,\n  \"equipamentoId\": 2,\n  \"descricaoDefeito\": \"Fonte queimada\"\n}"
+        },
+        "url": "http://localhost:3000/api/os"
+      }
+    },
+    {
+      "name": "Atualizar OS (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CONCLUIDA\"\n}"
+        },
+        "url": "http://localhost:3000/api/os/1"
+      }
+    },
+    {
+      "name": "Remover OS (DELETE)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:3000/api/os/1"
+      }
+    }
+  ]
+}

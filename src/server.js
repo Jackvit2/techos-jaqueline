@@ -1,8 +1,13 @@
+require('dotenv').config();
 const express = require('express');
+const osRoutes = require('./src/routes/osRoutes');
+
 const app = express();
-const ordemServicoRoutes = require('./routers/ordemServicoRoutes');
+const PORT = process.env.APP_PORT || 3000;
 
 app.use(express.json());
-app.use('/ordens-servico', ordemServicoRoutes);
+app.use('/api', osRoutes);
 
-module.exports = app;
+app.listen(PORT, () => {
+  console.log(`Servidor TechOS rodando em http://localhost:${PORT}`);
+});
