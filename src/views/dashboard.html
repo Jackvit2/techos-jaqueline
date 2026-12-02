@@ -47,17 +47,40 @@
             <th>Ações</th>
           </tr>
         </thead>
-        <tbody id="tabela-os">
-          <tr>
-            <td>#001</td>
-            <td>Exemplo Cliente</td>
-            <td>Notebook Dell</td>
-            <td><span class="badge badge-aberta">Aberta</span></td>
-            <td><button type="button">Concluir</button></td>
-          </tr>
-        </tbody>
+        <tbody id="tabela-os"></tbody>
       </table>
     </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { renderOsRow, renderResumoCards } from './js/components/osCard.js';
+
+    const ordensMock = [
+      { id: '001', cliente: 'Ana Souza', equipamento: 'Notebook Dell', status: 'ABERTA' },
+      { id: '002', cliente: 'Carlos Lima', equipamento: 'Impressora HP', status: 'EM_ANDAMENTO' },
+      { id: '003', cliente: 'Marina Rocha', equipamento: 'Desktop Lenovo', status: 'CONCLUIDA' }
+    ];
+
+    const totais = renderResumoCards(ordensMock);
+    document.getElementById('total-abertas').textContent = totais.abertas;
+    document.getElementById('total-andamento').textContent = totais.andamento;
+    document.getElementById('total-concluidas').textContent = totais.concluidas;
+
+    const tbody = document.getElementById('tabela-os');
+    tbody.innerHTML = ordensMock.map(renderOsRow).join('');
+
+    tbody.addEventListener('click', (e) => {
+      if (e.target.classList.contains('btn-concluir')) {
+        const idOs = e.target.dataset.id;
+        Swal.fire({
+          title: 'OS atualizada!',
+          text: `A Ordem de Serviço #${idOs} foi marcada como concluída.`,
+          icon: 'success',
+          confirmButtonColor: '#1e3a8a'
+        });
+      }
+    });
+  </script>
 </body>
 </html>
