@@ -16,20 +16,23 @@ async function listarTodas(req, res) {
 // POST /api/os -> criar
 async function criar(req, res) {
   try {
-    const { cliente_id, equipamento_id, descricao_defeito, status } = req.body;
+    const body = req.body || {};
+    const clienteId = body.cliente_id ?? body.clienteId;
+    const equipamentoId = body.equipamento_id ?? body.equipamentoId;
+    const descricaoDefeito =
+      body.descricao_defeito ?? body.descricaoDefeito ?? body.descricaoProblema;
+    const statusFinal = body.status || 'ABERTA';
 
-    if (!cliente_id || !equipamento_id || !descricao_defeito) {
+    if (!clienteId || !equipamentoId || !descricaoDefeito) {
       return res.status(400).json({
-        erro: 'Os campos cliente_id, equipamento_id e descricao_defeito são obrigatórios.'
+        erro: 'Os campos clienteId/cliente_id, equipamentoId/equipamento_id e descricaoDefeito/descricao_defeito são obrigatórios.'
       });
     }
-
-    const statusFinal = status || 'ABERTA';
 
     const [result] = await pool.query(
       `INSERT INTO ordens_servico (cliente_id, equipamento_id, descricao_defeito, status)
        VALUES (?, ?, ?, ?)`,
-      [cliente_id, equipamento_id, descricao_defeito, statusFinal]
+      [Number(clienteId), Number(equipamentoId), descricaoDefeito, statusFinal]
     );
 
     const [novaOS] = await pool.query(
@@ -40,6 +43,12 @@ async function criar(req, res) {
     return res.status(201).json(novaOS[0]);
   } catch (error) {
     console.error('Erro ao criar ordem de serviço:', error);
+    if (error.code === 'ER_NO_REFERENCED_ROW_2' || error.code === 'ER_BAD_FIELD_ERROR') {
+      return res.status(400).json({
+        erro: 'Erro de dados ou chave estrangeira no banco.',
+        detalhe: error.message
+      });
+    }
     return res.status(500).json({ erro: 'Erro interno ao criar ordem de serviço.' });
   }
 }
@@ -48,7 +57,7 @@ async function criar(req, res) {
 async function atualizar(req, res) {
   try {
     const { id } = req.params;
-    const { cliente_id, equipamento_id, descricao_defeito, status } = req.body;
+    const body = req.body || {};
 
     const [existente] = await pool.query(
       'SELECT * FROM ordens_servico WHERE id = ?',
@@ -60,17 +69,20 @@ async function atualizar(req, res) {
     }
 
     const atual = existente[0];
+    const clienteId = body.cliente_id ?? body.clienteId ?? atual.cliente_id;
+    const equipamentoId = body.equipamento_id ?? body.equipamentoId ?? atual.equipamento_id;
+    const descricaoDefeito =
+      body.descricao_defeito ??
+      body.descricaoDefeito ??
+      body.descricaoProblema ??
+      atual.descricao_defeito;
+    const status = body.status ?? atual.status;
+
     const [result] = await pool.query(
       `UPDATE ordens_servico
        SET cliente_id = ?, equipamento_id = ?, descricao_defeito = ?, status = ?
        WHERE id = ?`,
-      [
-        cliente_id ?? atual.cliente_id,
-        equipamento_id ?? atual.equipamento_id,
-        descricao_defeito ?? atual.descricao_defeito,
-        status ?? atual.status,
-        id
-      ]
+      [Number(clienteId), Number(equipamentoId), descricaoDefeito, status, id]
     );
 
     if (result.affectedRows === 0) {
