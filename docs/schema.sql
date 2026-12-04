@@ -1,0 +1,56 @@
+CREATE DATABASE IF NOT EXISTS techos_db;
+USE techos_db;
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  senha VARCHAR(255) NOT NULL,
+  perfil VARCHAR(50) DEFAULT 'ADMIN',
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS clientes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  telefone VARCHAR(30),
+  email VARCHAR(150),
+  endereco VARCHAR(255),
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS equipamentos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cliente_id INT NOT NULL,
+  tipo VARCHAR(80) NOT NULL,
+  marca VARCHAR(80),
+  modelo VARCHAR(80),
+  numero_serie VARCHAR(100),
+  CONSTRAINT fk_equipamentos_cliente
+    FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS ordens_servico (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cliente_id INT NOT NULL,
+  equipamento_id INT NOT NULL,
+  tecnico_id INT NULL,
+  descricao_defeito TEXT NOT NULL,
+  status VARCHAR(30) DEFAULT 'ABERTA',
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_os_cliente
+    FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_os_equipamento
+    FOREIGN KEY (equipamento_id) REFERENCES equipamentos(id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_os_tecnico
+    FOREIGN KEY (tecnico_id) REFERENCES usuarios(id)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE
+);

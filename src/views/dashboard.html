@@ -64,15 +64,25 @@
         const resultado = await resposta.json();
 
         if (!resposta.ok) {
-          throw new Error(resultado.mensagem || 'Não foi possível carregar as ordens.');
+          throw new Error(resultado.mensagem || resultado.erro || 'Não foi possível carregar as ordens.');
         }
 
-        const ordensFormatadas = (resultado.dados || []).map((item) => ({
-          id: item.id,
-          cliente: `Cliente #${item.clienteId}`,
-          equipamento: item.descricaoDefeito || `Equipamento #${item.equipamentoId}`,
-          status: item.status || 'ABERTA'
-        }));
+        const listaBruta = Array.isArray(resultado)
+          ? resultado
+          : (Array.isArray(resultado.dados) ? resultado.dados : []);
+
+        const ordensFormatadas = listaBruta.map((item) => {
+          const clienteId = item.cliente_id ?? item.clienteId ?? '-';
+          const equipamentoId = item.equipamento_id ?? item.equipamentoId ?? '-';
+          const descricao = item.descricao_defeito ?? item.descricaoDefeito ?? item.descricaoProblema ?? '';
+
+          return {
+            id: item.id,
+            cliente: item.cliente || `Cliente #${clienteId}`,
+            equipamento: descricao || item.equipamento || `Equipamento #${equipamentoId}`,
+            status: String(item.status || 'ABERTA').toUpperCase()
+          };
+        });
 
         const totais = renderResumoCards(ordensFormatadas);
         document.getElementById('total-abertas').textContent = totais.abertas;
@@ -88,34 +98,42 @@
           title: 'Erro de conexão',
           text: erro.message,
           icon: 'error',
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: '#db2777'
         });
       }
     }
 
     tbody.addEventListener('click', async (e) => {
-      if (!e.target.classList.contains('btn-concluir')) return;
+      const btnAndamento = e.target.closest('.btn-andamento');
+      const btnConcluir = e.target.closest('.btn-concluir');
 
-      const idOs = e.target.dataset.id;
+      if (!btnAndamento && !btnConcluir) return;
+
+      const botao = btnAndamento || btnConcluir;
+      const idOs = botao.dataset.id;
+      const novoStatus = btnAndamento ? 'EM_ANDAMENTO' : 'CONCLUIDA';
 
       try {
         const resposta = await fetch(`/api/os/${idOs}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'CONCLUIDA' })
+          body: JSON.stringify({ status: novoStatus })
         });
 
         const resultado = await resposta.json();
 
         if (!resposta.ok) {
-          throw new Error(resultado.mensagem || 'Erro ao atualizar OS.');
+          throw new Error(resultado.mensagem || resultado.erro || 'Erro ao atualizar OS.');
         }
 
         await Swal.fire({
-          title: 'OS concluída!',
-          text: `A Ordem de Serviço #${idOs} foi atualizada com sucesso.`,
+          title: novoStatus === 'EM_ANDAMENTO' ? 'OS em andamento!' : 'OS concluída!',
+          text:
+            novoStatus === 'EM_ANDAMENTO'
+              ? `A Ordem de Serviço #${idOs} agora está em andamento.`
+              : `A Ordem de Serviço #${idOs} foi marcada como concluída.`,
           icon: 'success',
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: '#db2777'
         });
 
         carregarOrdens();
@@ -124,7 +142,7 @@
           title: 'Erro ao atualizar',
           text: erro.message,
           icon: 'error',
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: '#db2777'
         });
       }
     });

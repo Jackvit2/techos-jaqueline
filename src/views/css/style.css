@@ -6,13 +6,13 @@
 }
 
 body {
-  background-color: #f4f6f9;
+  background-color: #fdf2f8;
   color: #1f2937;
   line-height: 1.5;
 }
 
 header {
-  background-color: #1e3a8a;
+  background-color: #db2777;
   color: #ffffff;
   padding: 1rem 1.5rem;
   display: flex;
@@ -31,6 +31,7 @@ nav a {
 
 nav a:hover {
   text-decoration: underline;
+  color: #fce7f3;
 }
 
 main {
@@ -45,14 +46,14 @@ main {
   background: #ffffff;
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(219, 39, 119, 0.12);
 }
 
 .card, form, .table-wrapper {
   background: #ffffff;
   padding: 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px rgba(219, 39, 119, 0.08);
   margin-bottom: 1.5rem;
 }
 
@@ -66,7 +67,7 @@ main {
 .stat-number {
   font-size: 2rem;
   font-weight: bold;
-  color: #1e3a8a;
+  color: #db2777;
   margin-top: 0.5rem;
 }
 
@@ -83,14 +84,21 @@ label {
 input, select, textarea {
   width: 100%;
   padding: 0.65rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #f9a8d4;
   border-radius: 6px;
   font-size: 1rem;
+  background-color: #ffffff;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #db2777;
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15);
 }
 
 button, .btn {
   display: inline-block;
-  background-color: #1e3a8a;
+  background-color: #db2777;
   color: #ffffff;
   border: none;
   padding: 0.7rem 1.2rem;
@@ -99,10 +107,11 @@ button, .btn {
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
 button:hover, .btn:hover {
-  background-color: #1d4ed8;
+  background-color: #be185d;
 }
 
 .table-wrapper {
@@ -118,7 +127,7 @@ table {
 th, td {
   text-align: left;
   padding: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #fbcfe8;
 }
 
 .badge {
@@ -129,5 +138,5 @@ th, td {
 }
 
 .badge-aberta { background: #fef3c7; color: #92400e; }
-.badge-andamento { background: #dbeafe; color: #1e40af; }
+.badge-andamento { background: #fce7f3; color: #9d174d; }
 .badge-concluida { background: #dcfce7; color: #166534; }
