@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova OS — TechOS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>TechOS</h1>
+    <nav aria-label="Navegação principal">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="nova-os.html">Nova OS</a>
+      <a href="login.html">Sair</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2 style="margin-bottom: 1rem;">Cadastrar Nova Ordem de Serviço</h2>
+      <form id="form-nova-os">
+        <div class="form-group">
+          <label for="cliente">Nome do Cliente</label>
+          <input type="text" id="cliente" name="cliente" required>
+        </div>
+        <div class="form-group">
+          <label for="telefone">Telefone de Contato</label>
+          <input type="tel" id="telefone" name="telefone" placeholder="(81) 99999-9999" required>
+        </div>
+        <div class="form-group">
+          <label for="equipamento">Equipamento</label>
+          <input type="text" id="equipamento" name="equipamento" placeholder="Ex: Notebook Lenovo IdeaPad" required>
+        </div>
+        <div class="form-group">
+          <label for="defeito">Descrição do Defeito</label>
+          <textarea id="defeito" name="defeito" rows="4" required></textarea>
+        </div>
+        <button type="submit">Salvar OS</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { aplicarMascaraTelefone, mostrarAlerta } from './js/mascaras.js';
+
+    aplicarMascaraTelefone('telefone');
+
+    const formNovaOs = document.getElementById('form-nova-os');
+
+    formNovaOs.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        clienteId: 1,
+        equipamentoId: 1,
+        descricaoDefeito: `${document.getElementById('cliente').value} (${document.getElementById('telefone').value}) - ${document.getElementById('equipamento').value}: ${document.getElementById('defeito').value}`
+      };
+
+      try {
+        const resposta = await fetch('/api/os', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(resultado.mensagem || 'Erro ao registrar a Ordem de Serviço.');
+        }
+
+        await mostrarAlerta(
+          'Ordem de Serviço criada!',
+          `Protocolo #${resultado.dados.id} salvo na API.`,
+          'success'
+        );
+
+        formNovaOs.reset();
+        window.location.href = 'dashboard.html';
+      } catch (erro) {
+        mostrarAlerta('Falha no envio', erro.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

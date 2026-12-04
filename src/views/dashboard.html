@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TechOS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>TechOS</h1>
+    <nav aria-label="Navegação principal">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="nova-os.html">Nova OS</a>
+      <a href="login.html">Sair</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="dashboard-grid" aria-label="Indicadores de Ordens de Serviço">
+      <article class="card">
+        <h2>OS Abertas</h2>
+        <p class="stat-number" id="total-abertas">0</p>
+      </article>
+      <article class="card">
+        <h2>Em Andamento</h2>
+        <p class="stat-number" id="total-andamento">0</p>
+      </article>
+      <article class="card">
+        <h2>Concluídas</h2>
+        <p class="stat-number" id="total-concluidas">0</p>
+      </article>
+    </section>
+
+    <section class="table-wrapper">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2>Ordens de Serviço Recentes</h2>
+        <a href="nova-os.html" class="btn">+ Nova OS</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Protocolo</th>
+            <th>Cliente</th>
+            <th>Equipamento</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-os"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { renderOsRow, renderResumoCards } from './js/components/osCard.js';
+
+    const tbody = document.getElementById('tabela-os');
+
+    async function carregarOrdens() {
+      try {
+        const resposta = await fetch('/api/os');
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(resultado.mensagem || 'Não foi possível carregar as ordens.');
+        }
+
+        const ordensFormatadas = (resultado.dados || []).map((item) => ({
+          id: item.id,
+          cliente: `Cliente #${item.clienteId}`,
+          equipamento: item.descricaoDefeito || `Equipamento #${item.equipamentoId}`,
+          status: item.status || 'ABERTA'
+        }));
+
+        const totais = renderResumoCards(ordensFormatadas);
+        document.getElementById('total-abertas').textContent = totais.abertas;
+        document.getElementById('total-andamento').textContent = totais.andamento;
+        document.getElementById('total-concluidas').textContent = totais.concluidas;
+
+        tbody.innerHTML = ordensFormatadas.length
+          ? ordensFormatadas.map(renderOsRow).join('')
+          : '<tr><td colspan="5">Nenhuma Ordem de Serviço encontrada.</td></tr>';
+      } catch (erro) {
+        tbody.innerHTML = `<tr><td colspan="5">Erro ao carregar dados: ${erro.message}</td></tr>`;
+        Swal.fire({
+          title: 'Erro de conexão',
+          text: erro.message,
+          icon: 'error',
+          confirmButtonColor: '#1e3a8a'
+        });
+      }
+    }
+
+    tbody.addEventListener('click', async (e) => {
+      if (!e.target.classList.contains('btn-concluir')) return;
+
+      const idOs = e.target.dataset.id;
+
+      try {
+        const resposta = await fetch(`/api/os/${idOs}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'CONCLUIDA' })
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(resultado.mensagem || 'Erro ao atualizar OS.');
+        }
+
+        await Swal.fire({
+          title: 'OS concluída!',
+          text: `A Ordem de Serviço #${idOs} foi atualizada com sucesso.`,
+          icon: 'success',
+          confirmButtonColor: '#1e3a8a'
+        });
+
+        carregarOrdens();
+      } catch (erro) {
+        Swal.fire({
+          title: 'Erro ao atualizar',
+          text: erro.message,
+          icon: 'error',
+          confirmButtonColor: '#1e3a8a'
+        });
+      }
+    });
+
+    carregarOrdens();
+  </script>
+</body>
+</html>
