@@ -9,7 +9,7 @@ async function listarTodas(req, res) {
     return res.status(200).json(rows);
   } catch (error) {
     console.error('Erro ao listar ordens de serviço:', error);
-    return res.status(500).json({ erro: 'Erro interno ao listar ordens de serviço.' });
+    return res.status(500).json({ erro: 'Erro interno ao listar ordens de serviço.', mensagem: 'Erro interno ao listar ordens de serviço.' });
   }
 }
 
@@ -25,7 +25,8 @@ async function criar(req, res) {
 
     if (!clienteId || !equipamentoId || !descricaoDefeito) {
       return res.status(400).json({
-        erro: 'Os campos clienteId/cliente_id, equipamentoId/equipamento_id e descricaoDefeito/descricao_defeito são obrigatórios.'
+        erro: 'Os campos clienteId e descricaoDefeito são obrigatórios.',
+        mensagem: 'Os campos clienteId e descricaoDefeito são obrigatórios.'
       });
     }
 
@@ -40,16 +41,17 @@ async function criar(req, res) {
       [result.insertId]
     );
 
-    return res.status(201).json(novaOS[0]);
+    const registro = novaOS[0] || { id: result.insertId };
+    return res.status(201).json({
+      ...registro,
+      dados: registro
+    });
   } catch (error) {
     console.error('Erro ao criar ordem de serviço:', error);
-    if (error.code === 'ER_NO_REFERENCED_ROW_2' || error.code === 'ER_BAD_FIELD_ERROR') {
-      return res.status(400).json({
-        erro: 'Erro de dados ou chave estrangeira no banco.',
-        detalhe: error.message
-      });
-    }
-    return res.status(500).json({ erro: 'Erro interno ao criar ordem de serviço.' });
+    return res.status(500).json({
+      erro: 'Erro interno ao criar ordem de serviço.',
+      mensagem: error.sqlMessage || error.message || 'Erro interno ao criar ordem de serviço.'
+    });
   }
 }
 
